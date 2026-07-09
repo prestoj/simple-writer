@@ -1,0 +1,232 @@
+:root {
+  /* Warm Paper — cream page, warm espresso ink, medium contrast (no glare). */
+  --bg: #f6f3ec;
+  --fg: #2b2620;
+  --muted: #9a9082;
+  --faint: #ddd6c8;
+  --caret: #2b2620;
+  --selection: #f0d59a;
+  --code-bg: #efe9dc;
+  --rule: #e2dbcc;
+  --warn: #b3541e; /* burnt orange — an alert that still belongs on warm paper */
+  --font-body: ui-serif, "New York", "Iowan Old Style", Charter, Palatino, Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Warm Paper, dark — espresso charcoal, bone text. Never pure black. */
+    --bg: #1c1916;
+    --fg: #e7e0d2;
+    --muted: #8c8273;
+    --faint: #423d34;
+    --caret: #e7e0d2;
+    --selection: #665536;
+    --code-bg: #242019;
+    --rule: #322d25;
+    --warn: #e0935a;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+}
+
+#dragbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 30px;
+  z-index: 10;
+}
+
+#editor {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+/* The current file's name, centered in the title-bar strip. The container spans
+   the strip but ignores the pointer so the window still drags from up here; only
+   the name button itself is clickable. Fades out (with the native traffic lights)
+   once writing starts — see .chrome-hidden. */
+#filename {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 30px;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0.9;
+  transition: opacity 0.5s ease;
+}
+body.chrome-hidden #filename {
+  opacity: 0;
+}
+
+/* The clickable name (also the save button). Hover brightens it to hint that
+   it's interactive. */
+#filename-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: none;
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--muted);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+#filename-btn:hover {
+  color: var(--fg);
+  background: var(--code-bg);
+}
+/* When the bar is faded out the name isn't there to click. */
+body.chrome-hidden #filename-btn {
+  pointer-events: none;
+}
+
+/* ---- rendered markdown look ---- */
+.cm-md-h {
+  font-weight: 700;
+  line-height: 1.3;
+}
+.cm-md-h1 {
+  font-size: 1.9em;
+}
+.cm-md-h2 {
+  font-size: 1.55em;
+}
+.cm-md-h3 {
+  font-size: 1.3em;
+}
+.cm-md-h4 {
+  font-size: 1.12em;
+}
+.cm-md-h5,
+.cm-md-h6 {
+  font-size: 1em;
+  color: var(--muted);
+}
+
+.cm-md-strong {
+  font-weight: 700;
+}
+.cm-md-em {
+  font-style: italic;
+}
+.cm-md-strike {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.cm-md-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 2px;
+}
+
+.cm-md-code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--code-bg);
+  border-radius: 4px;
+  padding: 0.1em 0.3em;
+}
+.cm-md-codeline {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--code-bg);
+}
+
+.cm-md-quote {
+  color: var(--muted);
+  font-style: italic;
+  border-left: 3px solid var(--faint);
+  padding-left: 0.8em !important;
+}
+
+.cm-md-hr {
+  border-bottom: 2px solid var(--rule);
+}
+
+.cm-bullet {
+  color: var(--fg);
+  padding-right: 0.1em;
+}
+
+/* Task list checkbox — a small square that stands in for the "- [ ]" marker.
+   Clickable (see CheckboxWidget); the cursor reveals the raw syntax as usual. */
+.cm-task {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 0.2em;
+  border: 1.5px solid var(--muted);
+  border-radius: 4px;
+  vertical-align: -0.18em;
+  position: relative;
+  cursor: pointer;
+}
+.cm-task-done {
+  background: var(--fg);
+  border-color: var(--fg);
+}
+.cm-task-done::after {
+  content: "✓";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8em;
+  line-height: 1;
+  color: var(--bg);
+}
+/* Completed task: dim and strike the line's prose (not the checkbox). */
+.cm-md-task-done {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--faint);
+}
+.cm-md-task-done .cm-task,
+.cm-md-task-done .cm-task-done::after {
+  text-decoration: none;
+}
+
+/* Footnotes — references render as a small superscript marker; definition
+   lines sit quietly at a smaller size with an accented label. */
+.cm-md-fn {
+  font-size: 0.75em;
+  vertical-align: super;
+  line-height: 0;
+  color: var(--warn);
+}
+.cm-md-fn-def {
+  font-size: 0.88em;
+  color: var(--muted);
+}
+.cm-md-fn-marker {
+  color: var(--warn);
+  font-weight: 600;
+  padding-right: 0.4em;
+}

@@ -1,0 +1,42 @@
+[package]
+name = "simple-writer"
+version = "0.1.0"
+description = "A minimal Markdown writing tool"
+authors = ["Preston"]
+edition = "2021"
+
+[lib]
+name = "simple_writer_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+# Native message dialogs (NSAlert on macOS). Already pulled in transitively by
+# tauri-plugin-dialog; we depend on it directly for the three-button unsaved-
+# changes prompt, which the JS dialog plugin (two buttons only) can't produce.
+rfd = "0.16"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# macOS only: lets us hide/show the native traffic-light buttons so the title
+# bar can get out of the way while writing (see set_titlebar_visible in lib.rs).
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-app-kit = { version = "0.3", features = [
+  "NSWindow",
+  "NSButton",
+  "NSControl",
+  "NSView",
+  "NSResponder",
+] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

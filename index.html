@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <title>Simple Writer</title>
+  </head>
+  <body>
+    <!-- thin transparent strip so the window stays draggable with no title bar -->
+    <div id="dragbar" data-tauri-drag-region></div>
+    <!-- The only in-window chrome: the name of the file being edited, centered in
+         the title-bar strip. It (and the native traffic lights) fade away while
+         you type and slide back when the pointer reaches the top of the window.
+         Click the name to open the native save panel. The strip around the button
+         stays draggable. -->
+    <div id="filename"><button id="filename-btn" type="button" title="Save…"></button></div>
+    <div id="editor"></div>
+    <!-- The unsaved-changes prompt for a never-saved buffer is the platform's own
+         native alert, raised from Rust (see prompt_unsaved_changes in lib.rs) —
+         there's deliberately no in-window modal here. -->
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
